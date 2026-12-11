@@ -27,3 +27,17 @@
   .rank-nome { text-align: left; margin-top: 0.5rem; }
   .rank-barra { max-width: 60%; }
 }
+/* mapa (11/12/2026) */
+.mapa { position: relative; margin: 0.6rem 0 0.4rem; }
+.mapa svg { width: 100%; height: auto; display: block; }
+.m-mun path { fill: #fafaf8; stroke: #e2e2dd; stroke-width: 1.5; }
+.m-mun a:hover path { fill: #e6f2eb; }
+.m-uf path { fill: none; stroke: #8d8d86; stroke-width: 2.5; pointer-events: none; }
+.c-area { fill: #b4b4ae; stroke: #fff; stroke-width: 1.5; }
+.c-emb { fill: #1F7A4A; }
+.m-cir a:hover .c-area { stroke: #333; stroke-width: 3; }
+.m-rot text { font-size: 30px; fill: #333; text-anchor: middle; paint-order: stroke; stroke: #fff; stroke-width: 6px; pointer-events: none; }
+.m-rot .r-leg { font-size: 26px; fill: #555; }
+.mapa-dica { position: absolute; z-index: 10; max-width: 260px; background: #fff; border: 1px solid #ccc; border-radius: 6px; padding: 0.4rem 0.6rem; font-size: 0.85rem; box-shadow: 0 2px 8px rgba(0,0,0,.15); pointer-events: none; }
+.m-mun a:focus, .m-cir a:focus { outline: none; }
+.r-uf { font-size: 34px; font-weight: 700; fill: #a3a39c; text-anchor: middle; pointer-events: none; }

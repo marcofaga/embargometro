@@ -80,15 +80,17 @@ ul.task-list li input[type="checkbox"] {
 <link rel="stylesheet" href="styles.css">
 <meta property="og:title" content="Metodologia e dados · Embargômetro">
 <meta property="og:description" content="Observatório da resposta do poder público ao desmatamento na Amazônia Legal: do alerta do satélite ao embargo, município a município.">
-<meta property="og:image" content="https://marcofaga.github.io/embargometro/images/maf-icone.png">
+<meta property="og:image" content="https://marcofaga.github.io/embargometro/images/caso_mapas.png">
 <meta property="og:site_name" content="Embargômetro">
-<meta property="og:image:height" content="1000">
-<meta property="og:image:width" content="1000">
+<meta property="og:image:alt" content="Mapas de uma área em Novo Progresso (PA): floresta em 2018 e 2019, pasto em 2022 e 2024, com o contorno dos alertas e do embargo.">
+<meta property="og:image:height" content="1639">
+<meta property="og:image:width" content="1639">
 <meta name="twitter:title" content="Metodologia e dados · Embargômetro">
 <meta name="twitter:description" content="Observatório da resposta do poder público ao desmatamento na Amazônia Legal: do alerta do satélite ao embargo, município a município.">
-<meta name="twitter:image" content="https://marcofaga.github.io/embargometro/images/maf-icone.png">
-<meta name="twitter:image-height" content="1000">
-<meta name="twitter:image-width" content="1000">
+<meta name="twitter:image" content="https://marcofaga.github.io/embargometro/images/caso_mapas.png">
+<meta name="twitter:image:alt" content="Mapas de uma área em Novo Progresso (PA): floresta em 2018 e 2019, pasto em 2022 e 2024, com o contorno dos alertas e do embargo.">
+<meta name="twitter:image-height" content="1639">
+<meta name="twitter:image-width" content="1639">
 <meta name="twitter:card" content="summary_large_image">
 </head>
 
@@ -124,6 +126,10 @@ ul.task-list li input[type="checkbox"] {
   <li class="nav-item">
     <a class="nav-link" href="./edicoes.html"> 
 <span class="menu-text">Edições anteriores</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./sobre.html"> 
+<span class="menu-text">Sobre</span></a>
   </li>  
 </ul>
             <ul class="navbar-nav navbar-nav-scroll ms-auto">
@@ -161,7 +167,7 @@ ul.task-list li input[type="checkbox"] {
 </section>
 <section id="do-alerta-ao-embargo-nota-metodológica" class="level1">
 <h1>Do alerta ao embargo: nota metodológica</h1>
-<p><em>MAF dataScience · versão de 2 de novembro de 2026 · dados extraídos entre 1º de outubro e 1º de novembro de 2026</em></p>
+<p><em>MAF dataScience · versão de 10 de dezembro de 2026 · dados do Deter e do Ibama extraídos em 10 de dezembro de 2026</em></p>
 <section id="o-que-o-observatório-mede" class="level2">
 <h2 class="anchored" data-anchor-id="o-que-o-observatório-mede">O que o observatório mede</h2>
 <p>O satélite detecta o desmatamento na Amazônia quase todo dia. O observatório acompanha o que acontece depois: se a área desmatada recebe um embargo, e em quanto tempo.</p>
@@ -170,7 +176,7 @@ ul.task-list li input[type="checkbox"] {
 </section>
 <section id="de-onde-vêm-os-dados" class="level2">
 <h2 class="anchored" data-anchor-id="de-onde-vêm-os-dados">De onde vêm os dados</h2>
-<p><strong>Os alertas de desmatamento</strong> vêm do Deter, o sistema de alertas do Instituto Nacional de Pesquisas Espaciais (Inpe). Usamos dois tipos de alerta: o de corte raso (retirada total da vegetação) e o de mineração. Os resultados saem separados para cada tipo. O período vai de agosto de 2016, quando começa a série pública do Deter, a outubro de 2026, nos nove estados da Amazônia Legal. São cerca de 292 mil alertas.</p>
+<p><strong>Os alertas de desmatamento</strong> vêm do Deter, o sistema de alertas do Instituto Nacional de Pesquisas Espaciais (Inpe). Usamos dois tipos de alerta: o de corte raso (retirada total da vegetação) e o de mineração. Os resultados saem separados para cada tipo. O período vai de agosto de 2016, quando começa a série pública do Deter, a novembro de 2026, nos nove estados da Amazônia Legal. São cerca de 294 mil alertas.</p>
 <p>O Deter tem três limites que o leitor precisa conhecer:</p>
 <ul>
 <li><strong>Só floresta.</strong> O Deter cobre a floresta dentro da Amazônia Legal. O desmatamento de cerrado e de campos naturais fica de fora.</li>
@@ -236,11 +242,14 @@ ul.task-list li input[type="checkbox"] {
 <h2 class="anchored" data-anchor-id="como-ligamos-o-alerta-ao-embargo">Como ligamos o alerta ao embargo</h2>
 <p>Os registros de embargo quase nunca dizem a qual alerta correspondem. Por isso, comparamos no mapa o desenho de cada alerta com o desenho de cada área embargada.</p>
 <p>Medimos quantos hectares de cada alerta ficaram dentro de uma área que recebeu embargo depois do alerta. Chamamos essa área de <strong>área embargada após o alerta</strong>. Se dois embargos cobrem o mesmo pedaço de um alerta, esse pedaço conta uma vez.</p>
-<p>Calculamos os indicadores para três prazos depois do alerta: 6 meses, 1 ano e 2 anos. As explicações a seguir usam o prazo de 2 anos, o principal.</p>
+<p>O número principal do site usa o prazo de 6 meses. Calculamos também os prazos de 2 e de 5 anos.</p>
 </section>
 <section id="os-indicadores" class="level2">
 <h2 class="anchored" data-anchor-id="os-indicadores">Os indicadores</h2>
-<p><strong>Área embargada em até 2 anos.</strong> É a porcentagem da área dos alertas coberta por embargos registrados nos 2 anos seguintes a cada alerta. Calculamos em separado para o Ibama, para os órgãos federais juntos (Ibama e ICMBio), para o órgão do estado e para todos juntos.</p>
+<p><strong>Área embargada em até 6 meses.</strong> É o número principal do site: a porcentagem da área dos alertas coberta por embargos federais (Ibama e ICMBio) registrados nos 6 meses seguintes a cada alerta. As listas estaduais ficam fora dele porque nem todas são atualizadas e a do Pará só informa o ano.</p>
+<p><strong>Faixas de prazo.</strong> A área dos alertas se divide em quatro: embargo em até 6 meses, entre 6 meses e 2 anos, entre 2 e 5 anos, e sem embargo localizado em 5 anos. As faixas descrevem o tempo e não dizem se o embargo foi rápido ou lento: não há prazo oficial para essa comparação.</p>
+<p><strong>Tempo até o embargo.</strong> Entre as áreas embargadas em até 2 anos, é o prazo em que metade da área já tinha embargo (mediana ponderada pela área). Aparece sempre ao lado da porcentagem embargada, porque não conta as áreas sem embargo.</p>
+<p><strong>Área embargada em até 2 anos, por órgão.</strong> Calculamos em separado para o Ibama, para os órgãos federais juntos (Ibama e ICMBio), para o órgão do estado e para todos juntos.</p>
 <p><strong>Alertas com embargo do Ibama, com ou sem desenho.</strong> Parte dos embargos do Ibama tem só um ponto no mapa, sem o desenho da área. Este indicador conta a porcentagem de alertas que receberam, em até 2 anos, um embargo do Ibama com desenho sobre o alerta ou com o ponto dentro dele.</p>
 <p><strong>Área já embargada.</strong> É a parte da área dos alertas que já estava dentro de um embargo do Ibama em vigor no dia do alerta. Contamos só os embargos registrados pelo menos 30 dias antes. É o desmatamento numa área cujo uso já estava proibido.</p>
 <ul>
@@ -248,11 +257,14 @@ ul.task-list li input[type="checkbox"] {
 <li>A folga de 30 dias evita contar como anterior um embargo que pode ser a resposta a uma detecção anterior do mesmo desmatamento. Sem a folga, o resultado sobe 0,2 ponto percentual no caso típico e até 4 pontos no Amazonas.</li>
 </ul>
 <p><strong>Área embargada após o alerta, descontados os embargos anteriores.</strong> É a área embargada em até 2 anos, descontada a parte que já estava dentro de um embargo registrado antes do alerta, de qualquer órgão. No caso do Ibama, só conta o embargo anterior ainda em vigor no dia do alerta.</p>
+<p><strong>Recuperação.</strong> É a parte da área desmatada que o TerraClass 2024 (Inpe e Embrapa) classifica como vegetação secundária, isto é, mata voltando. Conta cada hectare uma vez, para o desmatamento de agosto de 2016 a julho de 2021, só no bioma Amazônia. Ficam fora da conta a floresta primária, o que foi desmatado no ano do mapa, a água e o que o satélite não viu. O TerraClass sai a cada dois anos e confunde parte da mata jovem com a pastagem arbustiva/arbórea.</p>
 <p><strong>Autos de infração no Mato Grosso.</strong> O auto de infração registra a infração e aplica a multa, mas sozinho não proíbe o uso da área. Este indicador é a parte da área dos alertas que recebeu um auto de infração do estado em até 2 anos. Fica separado dos embargos porque é outra medida.</p>
 <p><strong>Área embargada no Pará: mínimo e máximo.</strong> A lista estadual do Pará informa só o ano do embargo. Quando o embargo é do mesmo ano do alerta, não dá para saber qual veio primeiro. O mínimo conta só os embargos dos anos seguintes ao do alerta. O máximo inclui também os embargos do mesmo ano. Essa faixa reflete a falta da data exata, não uma margem de erro.</p>
 </section>
-<section id="quando-um-ano-entra-na-conta" class="level2">
-<h2 class="anchored" data-anchor-id="quando-um-ano-entra-na-conta">Quando um ano entra na conta</h2>
+<section id="quando-um-mês-ou-um-ano-entra-na-conta" class="level2">
+<h2 class="anchored" data-anchor-id="quando-um-mês-ou-um-ano-entra-na-conta">Quando um mês ou um ano entra na conta</h2>
+<p><strong>Na página inicial e na de municípios,</strong> cada número mostra os 12 meses terminados no último mês cujo prazo venceu há pelo menos 90 dias. A folga existe porque os embargos demoram a entrar na base. Na edição de dezembro de 2026, o prazo de 6 meses vai até os alertas de fevereiro de 2026; o de 2 anos, até agosto de 2024; o de 5 anos, até agosto de 2021. A exceção são o gráfico desde 2017 e a tabela por estado, que usam o ano civil (janeiro a dezembro).</p>
+<p><strong>Nos indicadores anuais e por fonte,</strong> a regra é a do ano inteiro:</p>
 <p>Os alertas de um ano só entram na conta quando todas as fontes usadas cobrem esse ano inteiro e também o prazo de acompanhamento seguinte. Nos dados atuais:</p>
 <ul>
 <li><strong>2016 é um ano parcial:</strong> tem só os alertas de agosto a dezembro, porque a série do Deter começa em agosto de 2016. O ano aparece nas tabelas, marcado como parcial. A área de alertas de 2016 não deve ser comparada com a dos outros anos. As porcentagens podem ser comparadas, com a ressalva de que cobrem só cinco meses e podem não representar o ano inteiro.</li>
@@ -277,11 +289,27 @@ ul.task-list li input[type="checkbox"] {
 <section id="atualização" class="level2">
 <h2 class="anchored" data-anchor-id="atualização">Atualização</h2>
 <p>Os alertas e os embargos federais são atualizados toda semana nas fontes. As listas estaduais mudam em ritmos diferentes. O observatório refaz as contas a cada mês, com a base inteira, e por isso os números já publicados podem mudar.</p>
-<p><strong>Os números recentes tendem a subir.</strong> O Ibama cadastra ou corrige o desenho de muitos embargos meses ou anos depois da data do termo. Dos embargos com desenho emitidos na Amazônia entre janeiro de 2019 e junho de 2021, 40% tiveram o desenho alterado depois de junho de 2021. Um embargo sem desenho na base não aparece no cruzamento com o mapa. Assim, a porcentagem embargada dos alertas mais recentes, sobretudo a de 6 meses, tende a crescer nas edições seguintes.</p>
+<p><strong>Os números recentes tendem a subir.</strong> O Ibama cadastra ou corrige o desenho de muitos embargos meses ou anos depois da data do termo. Dos embargos com desenho emitidos na Amazônia entre janeiro de 2019 e junho de 2021, 40% tiveram o desenho alterado depois de junho de 2021. Um embargo sem desenho na base não aparece no cruzamento com o mapa. Assim, a porcentagem embargada dos alertas mais recentes, sobretudo nos prazos curtos, tende a crescer nas edições seguintes.</p>
 </section>
 <section id="contato" class="level2">
 <h2 class="anchored" data-anchor-id="contato">Contato</h2>
 <p>MAF dataScience · Marco Antonio Faganello · marcofaga@gmail.com</p>
+</section>
+<section id="um-exemplo-passo-a-passo" class="level2">
+<h2 class="anchored" data-anchor-id="um-exemplo-passo-a-passo">Um exemplo, passo a passo</h2>
+<p><img src="images/caso_mapas.png" class="img-fluid" alt="Mapas de uma área em Novo Progresso (PA): floresta em 2018 e 2019, pasto em 2022 e 2024, com o contorno dos alertas e do embargo."></p>
+<div class="notas-rodape">
+<p>Linha preta grossa: um dos alertas, de 30/03/2020. Linhas finas: os outros alertas do Deter dentro do embargo. Tracejado branco: embargo do Ibama de 24/06/2020. Fontes: Inpe (Deter, TerraClass), Ibama (termos de embargo), Sentinel-2 cloudless 2019 e 2024, de EOX IT Services GmbH (contém dados Copernicus Sentinel modificados).</p>
+</div>
+<div class="caso-passos">
+<ol type="1">
+<li><strong>Antes.</strong> Em 2018, a área do retângulo, em Novo Progresso (PA), era floresta (99,7%, segundo o TerraClass).</li>
+<li><strong>O alerta.</strong> Entre fevereiro e março de 2020, o Deter emitiu 13 alertas de corte raso ali, somando cerca de 1,7 mil hectares.</li>
+<li><strong>O embargo.</strong> Em junho de 2020, o Ibama embargou 1.793 hectares, cobrindo todos os alertas, 86 dias depois do último.</li>
+<li><strong>Depois.</strong> Em 2022 e em 2024, 99,8% da área embargada era pasto. O embargo continua em vigor na lista do Ibama.</li>
+</ol>
+</div>
+<p><strong>Como o caso foi escolhido.</strong> Por uma regra fixa, antes de olhar o mapa. Entraram na seleção os alertas de corte raso do Pará, de 2019 a julho de 2021, com 40 a 120 hectares, sobre área que era floresta em 2018, embargados pelo Ibama em até 2 anos e com mais da metade em pasto em 2024. Dos 31 que cumpriam a regra, ficou o de prazo até o embargo mais perto da mediana (86 dias). O embargo, de quase 1,8 mil hectares, é bem maior que a média. O exemplo ilustra o caminho, e os números do observatório vêm de todos os alertas.</p>
 
 
 </section>
@@ -695,8 +723,8 @@ ul.task-list li input[type="checkbox"] {
 <p>Embargômetro · uma iniciativa <a href="https://github.com/MAF-dataScience/"><img src="images/logo-small.png" alt="MAF dataScience" style="height:22px;vertical-align:middle;margin:0 2px 2px 4px"></a></p>
 </div>   
     <div class="nav-footer-center">
-      &nbsp;
-    </div>
+<p><a href="outros.html">Outros observatórios</a></p>
+</div>
     <div class="nav-footer-right">
 <p>Dados: INPE (Deter, TerraClass), Ibama, ICMBio e órgãos ambientais estaduais</p>
 </div>

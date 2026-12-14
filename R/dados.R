@@ -2,14 +2,17 @@
 # Regra: porcentagem = soma da área respondida / soma da área elegível (colunas eleg_*), como no relatório.
 # Confere contra a tabela 1.2 do relatório (serie_amazonia_ib730.csv) e para se não bater.
 suppressMessages({library(data.table)})
-V4 <- "../scripts/saidas/v4"
+# pasta, ano fechado e texto da edição vêm de scripts/edicao.csv (10/12/2026)
+source("../scripts/edicao.R"); ED <- le_edicao("../scripts")
+V4 <- ED$pasta_saida
 para <- function(ok, msg) if (!isTRUE(ok)) stop(msg, call. = FALSE)
 
 S <- fread(file.path(V4, "serie_mensal_municipio_v4.csv"), colClasses = list(character = "mun_geocod"))
 S[, `:=`(ano = as.integer(substr(mes, 1, 4)), data = as.Date(paste0(mes, "-01")))]
 F <- fread(file.path(V4, "funil_uf_ano_v4.csv"))
 ULTIMO_MES <- max(S$mes)                         # último mês com alertas na base (DETER)
-ANO_FECHADO <- 2023L                             # último ano com o prazo de 2 anos fechado
+ANO_FECHADO <- ED$ano_fechado                    # último ano com o prazo de 2 anos fechado (edicao.csv)
+DATA_PUBLICACAO <- ED$data_publicacao
 ANOS <- 2016:ANO_FECHADO
 
 pct <- function(num, den) fifelse(den > 0, 100 * num / den, NA_real_)
@@ -26,7 +29,7 @@ agrega <- function(D, by) D[, .(alertas = sum(alertas), area_ha = sum(area_ha),
 AMZ <- agrega(S[grupo == "corte_raso"], "ano")[order(ano)]
 REF <- fread(file.path(V4, "figuras/serie_amazonia_ib730.csv"))
 cmp <- merge(AMZ[, .(ano, ib730)], REF[, .(ano, pct)], by = "ano")
-para(nrow(cmp) == length(ANOS) && max(abs(cmp$ib730 - cmp$pct)) < 0.05, "site: % IBAMA 2 anos não bate com a tabela 1.2 do relatório")
+para(nrow(cmp) == length(ANOS) && max(abs(cmp$ib730 - cmp$pct)) < 0.05, paste("site: % IBAMA 2 anos não bate com a série da edição", ED$edicao, "(figuras/serie_amazonia_ib730.csv, do 09_graficos.R)"))
 AMZ[REF, on = "ano", ib730 := i.pct]           # mesmo arredondamento do relatório
 MIN <- agrega(S[grupo == "mineracao"], "ano")[order(ano)]
 

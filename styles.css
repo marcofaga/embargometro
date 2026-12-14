@@ -138,3 +138,10 @@ h4.manchete {
   background: #fff7e6; border-left: 4px solid var(--obs-laranja); padding: 0.6rem 1rem;
   font-size: 0.85rem; color: #5a4a2a; margin: 0.5rem 0 1.2rem 0; border-radius: 4px;
 }
+
+.faixas { display: flex; gap: 2px; height: 3.2rem; margin: 1rem 0 0.6rem; border-radius: 4px; overflow: hidden; }
+.faixas > div { display: flex; align-items: center; justify-content: center; font-weight: 700; }
+.faixas-legenda { display: flex; flex-wrap: wrap; gap: 0.3rem 1.2rem; font-size: 0.85rem; color: #444; margin-bottom: 1rem; }
+.faixas-legenda i { display: inline-block; width: 0.8rem; height: 0.8rem; border-radius: 2px; margin-right: 0.35rem; vertical-align: -1px; }
+.faixas-titulo { font-weight: 600; font-size: 0.9rem; margin-top: 0.8rem; }
+.faixas-titulo + .faixas { margin-top: 0.3rem; }

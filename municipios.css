@@ -1,0 +1,43 @@
+/* página de municípios (11/12/2026) */
+.busca { position: relative; max-width: 560px; margin: 1.6rem auto 1rem; }
+.busca label { display: block; font-weight: 600; margin-bottom: 0.35rem; }
+.busca input { width: 100%; font-size: 1.2rem; padding: 0.65rem 0.9rem; border: 2px solid var(--obs-verde); border-radius: 8px; }
+.busca ul { position: absolute; z-index: 20; top: calc(100% - 1.6rem); left: 0; right: 0; margin: 2px 0 0; padding: 0; list-style: none; background: #fff; border: 1px solid #ccc; border-radius: 8px; max-height: 320px; overflow-y: auto; box-shadow: 0 4px 14px rgba(0,0,0,.12); }
+.busca-aviso { font-size: 0.85rem; color: #666; margin-top: 0.4rem; }
+.busca li { padding: 0.5rem 0.9rem; cursor: pointer; }
+.busca li.vazio { color: #666; cursor: default; }
+.busca li[role=option]:hover, .busca li[aria-selected=true] { background: #e6f2eb; }
+.resposta { max-width: 720px; margin: 0 auto 2rem; padding: 1.2rem 1.4rem; background: #f4f9f6; border-left: 6px solid var(--obs-verde); border-radius: 6px; }
+.resposta .frase { font-size: 1.25rem; line-height: 1.45; margin: 0 0 0.8rem; }
+.resposta .frase:last-child { margin: 0; }
+.barra-mun { height: 0.9rem; background: #d9d9d6; border-radius: 3px; overflow: hidden; margin-bottom: 0.9rem; }
+.barra-mun > div { height: 100%; background: var(--obs-verde); }
+.resposta button { border: 1px solid var(--obs-verde); color: var(--obs-verde); background: #fff; border-radius: 6px; padding: 0.3rem 0.8rem; font-size: 0.9rem; }
+.rank { display: grid; grid-template-columns: max-content 1fr; gap: 0.5rem 0.9rem; align-items: center; margin: 1.2rem 0 0.8rem; }
+.rank-nome { text-align: right; color: var(--obs-cinza-escuro); text-decoration: none; }
+.rank-nome:hover { text-decoration: underline; }
+.rank-trilho { display: flex; align-items: center; gap: 0.6rem; min-width: 0; }
+.rank-barra { height: 1.4rem; background: #d9d9d6; border-radius: 3px; overflow: hidden; flex: none; }
+.rank-barra > div { height: 100%; background: var(--obs-verde); }
+.rank-trilho span { font-size: 0.85rem; color: #444; white-space: nowrap; }
+.tabela-toda { margin: 1.4rem 0; }
+.tabela-toda summary { cursor: pointer; font-weight: 600; color: var(--obs-verde); margin-bottom: 0.8rem; }
+@media (max-width: 600px) {
+  .rank { grid-template-columns: 1fr; gap: 0.15rem; }
+  .rank-nome { text-align: left; margin-top: 0.5rem; }
+  .rank-barra { max-width: 60%; }
+}
+/* mapa (11/12/2026) */
+.mapa { position: relative; margin: 0.6rem 0 0.4rem; }
+.mapa svg { width: 100%; height: auto; display: block; }
+.m-mun path { fill: #fafaf8; stroke: #e2e2dd; stroke-width: 1.5; }
+.m-mun a:hover path { fill: #e6f2eb; }
+.m-uf path { fill: none; stroke: #8d8d86; stroke-width: 2.5; pointer-events: none; }
+.c-area { fill: #b4b4ae; stroke: #fff; stroke-width: 1.5; }
+.c-emb { fill: #1F7A4A; }
+.m-cir a:hover .c-area { stroke: #333; stroke-width: 3; }
+.m-rot text { font-size: 30px; fill: #333; text-anchor: middle; paint-order: stroke; stroke: #fff; stroke-width: 6px; pointer-events: none; }
+.m-rot .r-leg { font-size: 26px; fill: #555; }
+.mapa-dica { position: absolute; z-index: 10; max-width: 260px; background: #fff; border: 1px solid #ccc; border-radius: 6px; padding: 0.4rem 0.6rem; font-size: 0.85rem; box-shadow: 0 2px 8px rgba(0,0,0,.15); pointer-events: none; }
+.m-mun a:focus, .m-cir a:focus { outline: none; }
+.r-uf { font-size: 34px; font-weight: 700; fill: #a3a39c; text-anchor: middle; pointer-events: none; }

@@ -1,0 +1,6 @@
+---
+title: "Outros observatórios"
+description: "Outros observatórios de dados públicos da MAF dataScience."
+---
+
+**[Apagão-SP](https://maf-datascience.github.io/apagao-sp/)**: as interrupções de energia elétrica na cidade de São Paulo, mês a mês, com dados da Aneel.

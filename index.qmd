@@ -1,16 +1,18 @@
 ---
 title: ""
-pagetitle: "Do alerta ao embargo na Amazônia"
-description: "Quanto do desmatamento detectado por satélite na Amazônia Legal recebe embargo, em quanto tempo e onde."
+pagetitle: "Do desmatamento à recuperação na Amazônia"
+description: "Quanto do desmatamento detectado por satélite na Amazônia Legal recebe embargo, em quanto tempo, e quanto volta a ser mata."
 ---
 
 ```{r}
 #| label: setup
 source("R/dados.R")
+source("R/ancora.R")
+RU <- fread(file.path(V4, "recuperacao", "uso_2024.csv"))   # script 27
 library(plotly)
 library(gt)
 
-data_publicacao <- "novembro de 2026"          # atualizar a cada edição (como no Apagão-SP)
+data_publicacao <- DATA_PUBLICACAO             # de scripts/edicao.csv (10/12/2026)
 ultimo_mes_label <- mes_pt(as.Date(paste0(ULTIMO_MES, "-01")))
 a_ult <- AMZ[ano == ANO_FECHADO]; a_ant <- AMZ[ano == ANO_FECHADO - 1]
 m_ult <- MIN[ano == ANO_FECHADO]
@@ -21,109 +23,192 @@ card <- function(valor, rotulo, nota = "") sprintf(
   if (nzchar(nota)) sprintf("<div class='kpi-variacao neutra'>%s</div>", nota) else "")
 ```
 
+<style>.aviso-manchete{border-left:4px solid #E8A33D;background:#fff7e6;padding:.6rem 1rem;margin:.4rem 0 1.2rem;font-size:.92rem;color:#5a4a2a;border-radius:4px}.aviso-manchete p{margin:0}</style>
+
 # Embargômetro {.pagina-titulo}
 
-### Do alerta ao embargo: a resposta do poder público ao desmatamento na Amazônia Legal<br>edição de `r data_publicacao` · alertas até `r ultimo_mes_label` {.pagina-subtitulo}
+### Do desmatamento à recuperação: o que o poder público faz e o que acontece com a floresta na Amazônia Legal<br>edição de `r data_publicacao` · alertas até `r mp(MDET)` {.pagina-subtitulo}
 
-#### De cada 100 hectares desmatados na Amazônia em `r ANO_FECHADO`, o Ibama embargou `r br(a_ult$ib730, 0)` em até dois anos {.manchete}
+#### Da área desmatada na Amazônia entre 2016 e 2021, `r br(RU[area == "desmatada" & uso %in% c("pasto_limpo", "pasto_arbustivo", "lavoura"), sum(pct)], 0)`% tinha virado pasto ou lavoura em 2024.<br>De `r mp(ATUAL$de)` a `r mp(ATUAL$ate)`, `r br(ATUAL$amazonia, 0)`% da área desmatada teve embargo federal registrado em até 6 meses {.manchete}
 
-O satélite do Inpe detecta o desmatamento em dias. O embargo, que proíbe o uso da área desmatada ilegalmente, vem depois, quando vem. Em `r ANO_FECHADO`, o Ibama embargou `r br(a_ult$ib730)`% da área dos alertas de corte raso em até dois anos, abaixo dos `r br(a_ant$ib730)`% de `r ANO_FECHADO - 1`, o maior valor da série. `r ANO_FECHADO` é o ano mais recente com o prazo de dois anos encerrado.
+```{r}
+#| label: aviso-auto
+#| results: asis
+# decisão do Marco, 11/12/2026; taxas do scripts/28_embargos_sem_auto.R, refeito a cada edição
+SA <- fread(file.path(V4, "sem_auto", "taxas.csv"))[grepl("^manchete", janela)]
+para(grepl(paste0(jm[1], " a ", jm[2]), SA$janela[1], fixed = TRUE) && abs(SA[variante == "todos", pct] - ATUAL$amazonia) < 1e-6, "site: refazer o script 28 para o período da manchete")
+sem <- 1 - SA[variante == "auto_seq_num", pct] / ATUAL$amazonia
+para(sem > 0.5 && sem < 0.95, "site: o aviso 'mais da metade' não vale mais, rever o texto")
+cat("::: {.aviso-manchete}\n**Mais da metade desses ", br(ATUAL$amazonia, 0), "% vem de embargos do Ibama sem auto de infração (multa) ligado.** Eles contam porque constam como embargos na base oficial. A multa pode existir e não aparecer ligada ao embargo na base.\n:::\n", sep = "")
+```
+
+## O que é embargo?
+
+É a ordem que **proíbe usar uma área desmatada ilegalmente**. Ali não se pode plantar nem criar gado, a não ser para subsistência. O objetivo é parar o dano e deixar a floresta voltar.
+
+- **Quem embarga:** o Ibama, o ICMBio e os órgãos ambientais dos estados. Aqui contam os embargos do Ibama e do ICMBio.
+- **Embargo não é multa:** a multa pune o responsável; o embargo trava a área.
+- **Quem desrespeita** pode levar multa de R\$ 10 mil a R\$ 10 milhões. Quem compra o que foi produzido ali também pode ser multado.
+
+**O que o Embargômetro faz:** o satélite do Inpe mostra onde houve desmatamento. Nós conferimos no mapa se a área foi embargada, quanto tempo levou e se a floresta voltou.
+
+## Os números
 
 ```{r}
 #| label: cards
 #| results: asis
+per <- function(j) sprintf("%s a %s", ab(j[1]), ab(j[2]))
 cat("<div class='kpi-grid'>",
-  card(paste0(br(a_ult$ib730), "%"), sprintf("da área desmatada em %d embargada pelo Ibama em até 2 anos", ANO_FECHADO),
-       sprintf("%s%% em %d", br(a_ant$ib730), ANO_FECHADO - 1)),
-  card(paste0(br(MES_6M$ib182), "%"), sprintf("da área dos alertas de %s embargada em até 6 meses", mes_pt(MES_6M$data)),
-       "o mês mais recente com 6 meses de prazo"),
-  card(paste0(br(a_ult$ja_emb30), "%"), sprintf("do desmatamento de %d ocorreu em área que o Ibama já tinha embargado", ANO_FECHADO),
-       "o \"embargo no papel\""),
-  card(paste0(br(m_ult$ib730), "%"), sprintf("da área de alertas de mineração em %d embargada pelo Ibama em até 2 anos", ANO_FECHADO),
-       "garimpo quase não é embargado"),
+  card(paste0(br(ATUAL$amazonia), "%"), "da área desmatada teve embargo em até 6 meses", sprintf("alertas de %s", per(c(ATUAL$de, ATUAL$ate)))),
+  card(paste0(br(MEDIANA$pct_embargado), "%"), "teve embargo em até 2 anos", sprintf("alertas de %s. Metade dessa área embargada levou até %s meses", per(c(MEDIANA$de, MEDIANA$ate)), br(MEDIANA$mediana_dias / 30.44, 0))),
+  card(paste0(br(JA12), "%"), "do desmatamento ocorreu em área já embargada pelo Ibama", sprintf("alertas de %s", per(janela(MJA)))),
+  card(paste0(br(RU[area == "desmatada" & uso %in% c("pasto_limpo", "pasto_arbustivo", "lavoura"), sum(pct)]), "%"), "da área desmatada tinha virado pasto ou lavoura em 2024", "desmatada de ago/2016 a jul/2021, no bioma Amazônia"),
   "</div>", sep = "\n")
 ```
 
-## A resposta do Ibama, ano a ano
+::: {.legenda-grafico}
+Cada cartão usa o período mais recente que já dá para medir, e por isso os períodos são diferentes. Os números não devem ser comparados entre si.
+:::
 
-Porcentagem da área dos alertas de corte raso com embargo do Ibama registrado em até dois anos depois do alerta.
+## A floresta voltou?
+
+O que havia em 2024 nas áreas desmatadas entre agosto de 2016 e julho de 2021.
 
 ```{r}
-#| label: grafico-anual
-d <- AMZ[ano <= ANO_FECHADO]
-d[, `:=`(rot = fifelse(ano == 2016, "2016*", as.character(ano)), cor = fifelse(ano == 2016, CINZA, VERDE))]
-plot_ly(d, x = ~rot, y = ~ib730, type = "bar", marker = list(color = ~cor),
-        text = ~paste0(br(ib730), "%"), textposition = "outside", cliponaxis = FALSE,
-        hovertext = ~sprintf("%s: %s%% de %s mil ha de alertas", rot, br(ib730), br(area_ha / 1e3)), hoverinfo = "text") |>
-  layout(xaxis = list(title = "", type = "category"), yaxis = list(title = "% da área dos alertas", rangemode = "tozero", ticksuffix = "%"),
-         margin = list(t = 20), showlegend = FALSE) |>
+#| label: recuperacao
+#| results: asis
+us <- c("recuperacao", "pasto_arbustivo", "pasto_limpo", "lavoura", "outros")
+nu <- c("mata voltando", "pastagem arbustiva/arbórea", "pastagem herbácea", "lavoura", "outros usos")
+cu <- c("#14532f", "#8fbf7a", "#E8A33D", "#8a5a2b", "#d9d9d6"); ct <- c("#fff", "#222", "#222", "#fff", "#222")
+vu <- function(a) RU[area == a][match(us, uso), fifelse(is.na(pct), 0, pct)]
+barra <- function(a, tit) { v <- vu(a)
+  cat("<div class='faixas-titulo'>", tit, "</div><div class='faixas' role='img' aria-label='", paste(sprintf("%s: %s%%", nu, br(v)), collapse = "; "), "'>",
+      sprintf("<div style='flex:%.3f;background:%s;color:%s' title='%s: %s%%'>%s</div>", v, cu, ct, nu, br(v), ifelse(v >= 4, paste0(br(v), "%"), "")), "</div>", sep = "") }
+barra("desmatada", "Toda a área desmatada"); barra("embargada", "Só a área embargada pelo Ibama")
+cat("<div class='faixas-legenda'>", sprintf("<span><i style='background:%s'></i>%s</span>", cu[1:4], nu[1:4]), "</div>", sep = "")
+```
+
+Três anos ou mais depois do desmatamento, `r br(vu("desmatada")[1], 0)`% da área tinha mata voltando. Na área embargada, `r br(vu("embargada")[1], 0)`%.
+
+### A mesma área, ao longo do tempo
+
+Porcentagem com mata voltando, nos três mapas que já cruzamos.
+
+```{r}
+#| label: recuperacao-tempo
+#| fig-height: 3.6
+TJ <- fread(file.path(V4, "recuperacao", "trajetoria.csv"))
+co <- function(p, k, nome, cor) { z <- TJ[coorte == k]; add_trace(p, data = z, x = ~mapa, y = ~pct, type = "scatter", mode = "lines+markers+text", name = nome, text = paste0(br(z$pct), "%"),
+  textposition = if (k == "2016-17") "top center" else "bottom center", line = list(color = cor, width = 3), marker = list(color = cor, size = 9), textfont = list(color = "#333"), hoverinfo = "text", hovertext = paste0(nome, ", mapa de ", z$mapa, ": ", br(z$pct), "%")) }
+plot_ly() |> co("2016-17", "desmatada de ago/2016 a jul/2017", "#14532f") |> co("2017-21", "desmatada de ago/2017 a jul/2021", "#C77700") |>
+  layout(xaxis = list(title = "", tickvals = c(2018, 2022, 2024), range = c(2017.4, 2024.6)), yaxis = list(title = "", range = c(0, 15), ticksuffix = "%", gridcolor = "#eee"),
+         legend = list(orientation = "h", y = 1.2), margin = list(t = 20)) |> config(displayModeBar = FALSE)
+```
+
+Nesses mapas, a mata **não avança com o tempo**: a parcela com mata voltando fica entre `r br(min(TJ$pct), 0)`% e `r br(max(TJ$pct), 0)`%. Com tão poucos mapas, oscilações pequenas não indicam tendência.
+
+::: {.notas-rodape}
+A comparação entre as barras **não mede o efeito do embargo**: o Ibama escolhe o que embarga, e tende a embargar os desmatamentos maiores e mais completos. Pastagem herbácea é a coberta quase só de capim; a arbustiva/arbórea tem arbustos ou árvores no meio e pode ser pasto mal cuidado ou mata começando a voltar. O satélite confunde os dois casos, e por isso a recuperação pode ser maior que a mostrada. Ficou de fora a parte que o mapa ainda classifica como floresta primária (`r br(RU[area == "desmatada", pct_floresta_primaria][1], 0)`% da área dos alertas). Fonte: TerraClass 2024 (Inpe e Embrapa), só no bioma Amazônia; atualizado a cada dois anos.
+:::
+
+Veja [um exemplo no mapa](metodologia.qmd#um-exemplo-passo-a-passo): uma área de floresta em Novo Progresso (PA) que foi desmatada, embargada e virou pasto.
+
+## A tendência
+
+```{r}
+#| label: tendencia
+#| fig-height: 6.5
+#| out-width: "100%"
+d <- an_P[!is.na(area_12m) & mes <= MDET][, data := d1(mes), by = mes]; e <- d[!is.na(federal_m6_pct_12m)]
+tit <- function(txt, y) list(text = txt, x = 0, y = y, xref = "paper", yref = "paper", xanchor = "left", yanchor = "bottom", showarrow = FALSE, font = list(size = 14, color = "#333"))
+p1 <- plot_ly(e, x = ~data, y = ~federal_m6_pct_12m, type = "scatter", mode = "lines", line = list(color = VERDE, width = 3),
+  customdata = paste0(br(e$federal_m6_pct_12m), "%, 12 meses até ", sapply(e$mes, ab)), hovertemplate = "%{customdata}<extra></extra>") |>
+  layout(yaxis = list(title = "", rangemode = "tozero", ticksuffix = "%", gridcolor = "#eee"))
+p2 <- plot_ly(d, x = ~data, y = ~area_12m / 1e3, type = "scatter", mode = "lines", line = list(color = "#C77700", width = 3),
+  customdata = paste0(br(d$area_12m / 1e3, 0), " mil ha, 12 meses até ", sapply(d$mes, ab)), hovertemplate = "%{customdata}<extra></extra>") |>
+  layout(yaxis = list(title = "", rangemode = "tozero", separatethousands = TRUE, gridcolor = "#eee"), xaxis = list(title = "", dtick = "M12", tickformat = "%Y"))
+subplot(p1, p2, nrows = 2, shareX = TRUE, margin = 0.07) |>
+  layout(showlegend = FALSE, separators = ",.", margin = list(t = 40),
+         annotations = list(tit("Área com embargo federal em até 6 meses (%)", 1.01), tit("Área dos alertas de desmatamento (mil ha)", 0.44))) |>
   config(displayModeBar = FALSE)
 ```
 
-\* 2016 é parcial: a série do Deter começa em agosto de 2016. Os alertas de 2024 em diante ainda não completaram dois anos.
+Cada ponto soma os 12 meses anteriores, para tirar o efeito da seca e da chuva. A linha de cima para em `r mp(M6)`, porque os alertas seguintes ainda não completaram o prazo da conta.
 
-## Os meses mais recentes
+## Quanto tempo até o embargo
 
-O prazo de dois anos demora a fechar. Para acompanhar os alertas recentes, o observatório mede também quanto foi embargado em até seis meses.
+De cada 100 hectares desmatados de `r mp(FAIXAS$de)` a `r mp(FAIXAS$ate)`, o período mais recente com cinco anos completos:
 
 ```{r}
-#| label: grafico-mensal-area
-d <- MES[data >= seq(max(data), by = "-35 months", length.out = 2)[2]]
-plot_ly(d, x = ~data, y = ~area_ha / 1e3, type = "bar", marker = list(color = LARANJA),
-        hovertext = ~sprintf("%s: %s mil ha", mes, br(area_ha / 1e3)), hoverinfo = "text") |>
-  layout(title = list(text = "Área dos alertas de corte raso por mês (mil ha)", font = list(size = 14), x = 0),
-         xaxis = list(title = ""), yaxis = list(title = "mil ha", rangemode = "tozero"), margin = list(t = 40)) |>
+#| label: faixas
+#| results: asis
+fx <- c(FAIXAS$ate_6m, FAIXAS$`6m_2a`, FAIXAS$`2a_5a`, FAIXAS$sem_localizado)
+nm <- c("embargo em até 6 meses", "entre 6 meses e 2 anos", "entre 2 e 5 anos", "sem embargo localizado em 5 anos")
+cr <- c("#14532f", "#3f9a68", "#a5d3b8", "#d9d9d6")
+cat("<div class='faixas' role='img' aria-label='", paste(sprintf("%s: %s%%", nm, br(fx, 0)), collapse = "; "), "'>",
+    sprintf("<div style='flex:%.3f;background:%s;color:%s'>%s</div>", fx, cr, c("#fff", "#fff", "#222", "#222"), br(fx, 0)), "</div>",
+    "<div class='faixas-legenda'>", sprintf("<span><i style='background:%s'></i>%s: <b>%s%%</b></span>", cr, nm, br(fx, 0)), "</div>", sep = "")
+```
+
+Só contam embargos federais. "Sem embargo localizado" não quer dizer que a área ficou sem nenhuma sanção: pode haver embargo estadual, multa sem embargo ou embargo sem desenho no mapa.
+
+## Desde 2017
+
+De cada 100 hectares desmatados, quantos tiveram embargo federal em até 6 meses. Cada ponto é o ano do desmatamento.
+
+```{r}
+#| label: grafico-serie
+d <- SERIE; n <- nrow(d); AMARELO <- "#C77700"; AZUL <- "#4f6bb0"
+lin <- function(p, col, nome, cor, w) add_trace(p, data = d, x = ~rot, y = as.formula(paste0("~", col)), type = "scatter", mode = "lines+markers", name = nome,
+  line = list(color = cor, width = w), marker = list(color = cor, size = 8), customdata = br(d[[col]]),
+  hovertemplate = paste0(nome, ": %{customdata}%<extra></extra>"))
+rotulo <- function(y, txt) list(x = n - 1, y = y, text = txt, xanchor = "left", xshift = 10, showarrow = FALSE, font = list(size = 12, color = "#333"))
+plot_ly() |> lin("am", "Amazonas", AMARELO, 2) |> lin("amazonia", "Amazônia Legal", VERDE, 4) |> lin("resto", "Outros oito estados", AZUL, 2) |>
+  layout(hovermode = "x unified", xaxis = list(title = "", type = "category", range = c(-0.3, n + 0.9)),
+         yaxis = list(title = "", rangemode = "tozero", ticksuffix = "%", gridcolor = "#eee"),
+         legend = list(orientation = "h", y = 1.12), margin = list(t = 20),
+         annotations = list(rotulo(d$am[n], sprintf("Amazonas %s%%", br(d$am[n], 0))), rotulo(d$amazonia[n], sprintf("Amazônia %s%%", br(d$amazonia[n], 0))), rotulo(d$resto[n], sprintf("Outros %s%%", br(d$resto[n], 0))))) |>
   config(displayModeBar = FALSE)
 ```
 
-```{r}
-#| label: grafico-mensal-6m
-d <- MES[!is.na(ib182) & data >= as.Date("2023-01-01")]
-plot_ly(d, x = ~data, y = ~ib182, type = "scatter", mode = "lines+markers", line = list(color = VERDE, width = 2),
-        marker = list(color = VERDE, size = 8),
-        hovertext = ~sprintf("Alertas de %s: %s%% embargados em até 6 meses", mes, br(ib182)), hoverinfo = "text") |>
-  layout(title = list(text = "% da área dos alertas do mês embargada pelo Ibama em até 6 meses", font = list(size = 14), x = 0),
-         xaxis = list(title = ""), yaxis = list(title = "", rangemode = "tozero", ticksuffix = "%"), margin = list(t = 40)) |>
-  config(displayModeBar = FALSE)
-```
+A taxa do Amazonas oscila muito de um ano para outro, e puxa a da região. **Quanto o número da manchete muda com dados novos:** refeita com os dados de `r REV$base_txt`, a conta da manchete dá `r br(REV$pct)`%; com os de `r format(ED$extracao, "%d/%m/%Y")`, `r br(ATUAL$amazonia)`%. É a primeira comparação; cada edição trará a sua (ver [metodologia](metodologia.qmd)).
 
-O último ponto é `r mes_pt(MES_6M$data)`, o mês mais recente com seis meses de prazo encerrados. Os pontos recentes tendem a subir nas próximas edições: o Ibama costuma cadastrar ou corrigir o desenho dos embargos meses ou anos depois (ver [metodologia](metodologia.qmd)).
+::: {.notas-rodape}
+O gráfico e a tabela usam o ano civil. A manchete usa os 12 meses mais recentes que dá para medir, e por isso os números podem diferir. Dados: alertas de corte raso do Deter (Inpe) e embargos do Ibama, baixados em `r format(ED$extracao, "%d/%m/%Y")`; embargos do ICMBio atualizados até 02/12/2026. A soma da área dos alertas não é a taxa oficial de desmatamento, que é a do Prodes.
+:::
 
 ## Por estado
 
-Ibama, em até dois anos, % da área dos alertas de corte raso. A tabela está em ordem alfabética. **Ela não serve para ordenar os estados:** em alguns deles, os órgãos estaduais embargam mais que o Ibama. No Mato Grosso, por exemplo, o estado usa o auto de infração no lugar do embargo fora de áreas de preservação. A página de [metodologia](metodologia.qmd) explica as fontes estaduais.
+De cada 100 hectares desmatados em cada estado, quantos tiveram embargo federal em até 6 meses. **A tabela não serve para ordenar os estados:** em alguns, o órgão estadual embarga mais que o federal, e isso não aparece aqui.
 
 ```{r}
 #| label: tabela-uf
-t <- dcast(UF[ano >= 2017], uf ~ ano, value.var = "ib")
-peq <- UF[ano >= 2017, .(peq = mean(base_pequena) > 0.5), by = uf]
+t <- dcast(SERIE_UF, uf ~ rot, value.var = "pct")
+peq <- SERIE_UF[, .(peq = mean(peq) > 0.5), by = uf]
 t <- merge(t, peq, by = "uf"); t[, uf := fifelse(peq, paste0(uf, " †"), uf)][, peq := NULL]
 gt(t) |> fmt_number(columns = -uf, decimals = 1, dec_mark = ",", sep_mark = ".") |> sub_missing(missing_text = "") |>
   cols_label(uf = "UF") |> tab_options(table.font.size = "0.9rem", data_row.padding = px(3)) |>
-  tab_source_note("† Base pequena na maior parte dos anos (menos de 50 alertas ou de 1 mil ha). Fonte: Inpe (Deter) e Ibama; cálculo do observatório.")
+  tab_source_note("† Base pequena na maior parte dos anos (menos de 50 alertas ou de 1 mil ha). Fonte: Inpe (Deter), Ibama e ICMBio; cálculo do observatório.")
 ```
 
-## Garimpo
+## Para jornalistas
 
-Nos alertas de mineração do Deter, categoria que inclui o garimpo, a resposta do Ibama em até dois anos ficou entre `r br(min(MIN[ano <= ANO_FECHADO, ib730]))`% e `r br(max(MIN[ano <= ANO_FECHADO, ib730]))`% da área de 2016 a `r ANO_FECHADO`. O valor mais alto, de `r ANO_FECHADO`, vem quase todo de um único embargo sobre o garimpo na Terra Indígena Yanomami, em Roraima.
+**Frase pronta:** "Da área desmatada na Amazônia entre 2016 e 2021, `r br(RU[area == "desmatada" & uso %in% c("pasto_limpo", "pasto_arbustivo", "lavoura"), sum(pct)], 0)`% tinha virado pasto ou lavoura em 2024. De `r mp(ATUAL$de)` a `r mp(ATUAL$ate)`, `r br(ATUAL$amazonia, 0)`% da área desmatada teve embargo federal em até 6 meses. Os números são do Embargômetro, com dados do Inpe, da Embrapa, do Ibama e do ICMBio."
 
-## Um exemplo: de floresta a pasto embargado
+**O que o número não diz:**
 
-![](images/caso_mapas.png){fig-alt="Mapas de uma área em Novo Progresso (PA): floresta em 2018 e 2019, pasto em 2022 e 2024, com o contorno dos alertas e do embargo."}
+- que o embargo foi motivado por aquele alerta: ele mostra que os dois se sobrepõem no mapa;
+- que o restante ficou impune: pode haver embargo estadual, multa ou embargo depois de 6 meses;
+- qual foi o desmatamento do ano: a taxa oficial é a do Prodes, do Inpe.
 
-::: {.notas-rodape}
-Linha preta grossa: um dos alertas, de 30/03/2020. Linhas finas: os outros alertas do Deter dentro do embargo. Tracejado branco: embargo do Ibama de 24/06/2020. Fontes: Inpe (Deter, TerraClass), Ibama (termos de embargo), Sentinel-2 cloudless 2019 e 2024, de EOX IT Services GmbH (contém dados Copernicus Sentinel modificados).
-:::
+**Dados:** [série por ano](dados/embargo_por_ano.csv), [série por estado e ano](dados/embargo_por_estado_ano.csv) e [série mensal](dados/embargo_por_mes.csv). **Contato:** [mafdatascience@gmail.com](mailto:mafdatascience@gmail.com).
 
-::: {.caso-passos}
-1. **Antes.** Em 2018, a área do retângulo, em Novo Progresso (PA), era floresta (99,7%, segundo o TerraClass).
-2. **O alerta.** Entre fevereiro e março de 2020, o Deter emitiu 13 alertas de corte raso ali, somando cerca de 1,7 mil hectares.
-3. **O embargo.** Em junho de 2020, o Ibama embargou 1.793 hectares, cobrindo todos os alertas, 86 dias depois do último.
-4. **Depois.** Em 2022 e em 2024, 99,8% da área embargada era pasto. O embargo continua em vigor na lista do Ibama.
-5. **A multa.** O Ibama não publica se as multas foram pagas. O observatório pediu esse dado pela Lei de Acesso à Informação.
-:::
-
-O caso foi escolhido por uma regra fixa, antes de olhar o mapa: um alerta típico em tamanho e no prazo até o embargo. O embargo, de quase 1,8 mil hectares, é bem maior que a média. O exemplo ilustra o caminho, e os números do observatório vêm de todos os alertas.
+```{r}
+#| include: false
+fwrite(SERIE[, .(ano = rot, pct_6meses_amazonia_legal = round(amazonia, 1), pct_6meses_amazonas = round(am, 1), pct_6meses_outros_estados = round(resto, 1))], "dados/embargo_por_ano.csv")
+fwrite(SERIE_UF[order(uf, rot), .(uf, ano = rot, pct_6meses = round(pct, 1), base_pequena = peq)], "dados/embargo_por_estado_ano.csv")
+fwrite(an_P[mes <= MDET, .(mes, area_alertas_ha = round(area_ha, 1), area_alertas_ha_12meses = round(area_12m, 1), pct_6meses_acumulado_12meses = round(federal_m6_pct_12m, 1))], "dados/embargo_por_mes.csv")
+```
 
 ::: {.notas-rodape}
 **Como ler.** O observatório cruza no mapa os alertas de desmatamento do Inpe (Deter) com os polígonos de embargo do Ibama, do ICMBio e de cinco estados. Não afirma causa: mostra o que dizem os registros oficiais. Um alerta sem embargo pode ter recebido outra sanção, ou um embargo que não está nas listas públicas. Detalhes em [Metodologia e dados](metodologia.qmd).

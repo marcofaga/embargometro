@@ -20,3 +20,20 @@ fwrite(MES[, .(mes, area_alertas_ha = round(area_ha, 1), pct_ibama_6meses = roun
 As tabelas trazem só números agregados. O observatório não publica nome, CPF, CNPJ ou número de processo, embora as listas públicas de embargo tragam esses dados.
 
 {{< include ../metodologia/nota_metodologica.md >}}
+
+## Um exemplo, passo a passo
+
+![](images/caso_mapas.png){fig-alt="Mapas de uma área em Novo Progresso (PA): floresta em 2018 e 2019, pasto em 2022 e 2024, com o contorno dos alertas e do embargo."}
+
+::: {.notas-rodape}
+Linha preta grossa: um dos alertas, de 30/03/2020. Linhas finas: os outros alertas do Deter dentro do embargo. Tracejado branco: embargo do Ibama de 24/06/2020. Fontes: Inpe (Deter, TerraClass), Ibama (termos de embargo), Sentinel-2 cloudless 2019 e 2024, de EOX IT Services GmbH (contém dados Copernicus Sentinel modificados).
+:::
+
+::: {.caso-passos}
+1. **Antes.** Em 2018, a área do retângulo, em Novo Progresso (PA), era floresta (99,7%, segundo o TerraClass).
+2. **O alerta.** Entre fevereiro e março de 2020, o Deter emitiu 13 alertas de corte raso ali, somando cerca de 1,7 mil hectares.
+3. **O embargo.** Em junho de 2020, o Ibama embargou 1.793 hectares, cobrindo todos os alertas, 86 dias depois do último.
+4. **Depois.** Em 2022 e em 2024, 99,8% da área embargada era pasto. O embargo continua em vigor na lista do Ibama.
+:::
+
+**Como o caso foi escolhido.** Por uma regra fixa, antes de olhar o mapa. Entraram na seleção os alertas de corte raso do Pará, de 2019 a julho de 2021, com 40 a 120 hectares, sobre área que era floresta em 2018, embargados pelo Ibama em até 2 anos e com mais da metade em pasto em 2024. Dos 31 que cumpriam a regra, ficou o de prazo até o embargo mais perto da mediana (86 dias). O embargo, de quase 1,8 mil hectares, é bem maior que a média. O exemplo ilustra o caminho, e os números do observatório vêm de todos os alertas.

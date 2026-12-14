@@ -24,12 +24,15 @@ website:
         text: "Metodologia e dados"
       - href: edicoes.qmd
         text: "Edições anteriores"
+      - href: sobre.qmd
+        text: "Sobre"
     right:
       - icon: envelope
         href: mailto:mafdatascience@gmail.com
         aria-label: Contato
   page-footer:
     left: "Embargômetro · uma iniciativa <a href=\"https://github.com/MAF-dataScience/\"><img src=\"images/logo-small.png\" alt=\"MAF dataScience\" style=\"height:22px;vertical-align:middle;margin:0 2px 2px 4px\"></a>"
+    center: "<a href=\"outros.html\">Outros observatórios</a>"
     right: "Dados: INPE (Deter, TerraClass), Ibama, ICMBio e órgãos ambientais estaduais"
 
 format:

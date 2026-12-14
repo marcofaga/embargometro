@@ -1,34 +1,190 @@
 ---
-title: "Municípios"
-description: "Área dos alertas de desmatamento e % embargada pelo Ibama, por município da Amazônia Legal."
+title: ""
+pagetitle: "Municípios"
+format:
+  html:
+    css: [styles.css, municipios.css]
+description: "Quanto do desmatamento de cada município da Amazônia Legal recebeu embargo federal em até 6 meses."
 ---
 
 ```{r}
 source("R/dados.R")
+source("R/ancora.R")
 library(reactable)
-d <- MUN[, .(UF = uf, `Município` = municipio, area = area_ha / 1e3, ib730, tod = fifelse(abs(tod730_max - tod730_min) < 0.05, br(tod730_min), paste0(br(tod730_min), "–", br(tod730_max))),
-             area12 = area_12m / 1e3, base_pequena)]
-fwrite(MUN[, .(uf, mun_geocod, municipio, alertas_2019_2023 = alertas, area_alertas_ha_2019_2023 = round(area_ha, 1),
-               pct_ibama_2anos = round(ib730, 1), pct_todas_fontes_2anos_min = round(tod730_min, 1), pct_todas_fontes_2anos_max = round(tod730_max, 1),
-               area_alertas_ha_ultimos_12_meses = round(area_12m, 1), base_pequena)], "dados/municipios.csv")
+PEQ <- 1000   # abaixo disso (ha), a frase e a tabela dão hectares, sem porcentagem
+m <- an_A[no_periodo(mes, jm), .(alertas = .N, area = sum(area_ha), emb = sum(h6)), by = .(mun_geocod = as.character(mun_geocod))]
+para(abs(100 * sum(m$emb) / sum(m$area) - ATUAL$amazonia) < 1e-9, "municípios: soma não bate com a manchete")
+AL <- fread("../documentacao_bases/ibge_amazonia_legal/municipios_amazonia_legal_2024.csv", colClasses = "character", encoding = "UTF-8")
+cods <- union(m$mun_geocod, intersect(NOMES$mun_geocod, unlist(AL)))   # os da lista do IBGE e qualquer outro com alerta
+m <- merge(NOMES[mun_geocod %in% cods], m, by = "mun_geocod", all.x = TRUE)
+for (k in c("alertas", "area", "emb")) set(m, which(is.na(m[[k]])), k, 0)
+para(nrow(m) >= 772 && !anyDuplicated(m$mun_geocod), "municípios: lista da Amazônia Legal incompleta")
+m[, pct := fifelse(area >= PEQ, 100 * emb / area, NA_real_)]
+setorder(m, -area)
+PERIODO <- sprintf("%s a %s", mp(ATUAL$de), mp(ATUAL$ate))
+# hectares em texto
+ha <- function(x) fifelse(x >= 1000, paste(br(x / 1000, 1), "mil hectares"), fifelse(x < 1, "menos de 1 hectare", paste(br(x, 0), fifelse(round(x) == 1, "hectare", "hectares"))))
+pc <- function(p) fifelse(p == 0, "Nenhuma parte dessa área", fifelse(p < 1, "Menos de 1% dessa área", paste0(br(p, 0), "% dessa área")))
+m[, `:=`(rot = paste0(municipio, " (", uf, ")"),
+  frase = fifelse(area == 0, "",
+    paste0("Em ", municipio, " (", uf, "), de ", mp(ATUAL$de), " a ", mp(ATUAL$ate), ", o satélite detectou ", ha(area), fifelse(area >= 1000 | area >= 1.5, " desmatados. ", " de desmatamento. "),
+      fifelse(!is.na(pct), paste0(pc(pct), " teve embargo federal registrado em até 6 meses. Na Amazônia, foram ", br(ATUAL$amazonia, 0), "%."),
+        fifelse(emb == 0, "Nenhuma parte dessa área teve embargo federal registrado em até 6 meses.",
+                paste0("Desse total, ", ha(emb), fifelse(emb >= 1.5, " tiveram", " teve"), " embargo federal registrado em até 6 meses."))))))]
+# CSV: a conta da página e, ao lado, o balanço anual (regra do ano fechado)
+csv <- merge(m[, .(mun_geocod, uf, municipio, periodo = paste(jm, collapse = " a "), alertas, area_alertas_ha = round(area, 1), area_embargo_federal_6meses_ha = round(emb, 1), pct_embargo_federal_6meses = round(pct, 1))],
+  MUN[, .(mun_geocod, area_alertas_ha_2019_2023 = round(area_ha, 1), pct_ibama_2anos_2019_2023 = fifelse(base_pequena, NA_real_, round(ib730, 1)))], by = "mun_geocod", all.x = TRUE)[order(-area_alertas_ha)]
+if (ANO_FECHADO != 2023) setnames(csv, sub("2023$", ANO_FECHADO, names(csv)))
+fwrite(csv, "dados/municipios.csv")
+TOP <- head(m, 10)
 ```
 
-Alertas de corte raso de 2019 a `r ANO_FECHADO` somados, por município. **% Ibama em 2 anos** é a parte da área dos alertas com embargo do Ibama registrado em até dois anos. **% todas as fontes** inclui o ICMBio e o órgão estadual, nos anos que cada lista cobre. No Pará, sai como faixa porque a lista estadual tem só o ano do embargo. Municípios com menos de 1 mil hectares de alertas no período aparecem em cinza: a porcentagem oscila muito.
+# E no seu município? {.pagina-titulo}
+
+### Quanto do desmatamento teve embargo federal em até 6 meses<br>alertas de `r PERIODO` {.pagina-subtitulo}
 
 ```{r}
-num <- function(d = 1) function(v) if (is.na(v)) "" else br(v, d)
-reactable(d[, -"base_pequena"], searchable = TRUE, defaultPageSize = 20, highlight = TRUE, compact = TRUE,
-  language = reactableLang(searchPlaceholder = "Buscar município ou UF", pageInfo = "{rowStart}–{rowEnd} de {rows}",
-                           pagePrevious = "anterior", pageNext = "próxima", noData = "Nenhum município encontrado"),
-  rowStyle = function(i) if (d$base_pequena[i]) list(color = "#9a9a9a"),
-  defaultSorted = list(area = "desc"),
-  columns = list(
-    UF = colDef(width = 55),
-    `Município` = colDef(minWidth = 160),
-    area = colDef(name = "Alertas 2019-2023 (mil ha)", cell = num(1), defaultSortOrder = "desc"),
-    ib730 = colDef(name = "% Ibama em 2 anos", cell = num(1), defaultSortOrder = "desc"),
-    tod = colDef(name = "% todas as fontes em 2 anos", sortable = FALSE),
-    area12 = colDef(name = "Alertas nos últimos 12 meses (mil ha)", cell = num(1), defaultSortOrder = "desc")))
+#| results: asis
+J <- jsonlite::toJSON(m[order(rot), .(c = mun_geocod, n = rot, f = frase, a = round(area, 1), e = round(emb, 1))], auto_unbox = TRUE)
+cat("<div class='busca'><label for='busca-mun'>Digite o nome do município</label>",
+  "<input id='busca-mun' type='text' autocomplete='off' role='combobox' aria-expanded='false' aria-controls='busca-lista' placeholder='Ex.: Lábrea'>",
+  "<ul id='busca-lista' role='listbox' hidden></ul>",
+  sprintf("<div class='busca-aviso'>Somente os %d municípios da Amazônia Legal: AC, AM, AP, MT, PA, RO, RR, TO e parte do MA.</div></div>", nrow(m)),
+  "<div id='resposta' class='resposta' aria-live='polite' hidden></div>",
+  "<script type='application/json' id='dados-mun'>", gsub("</", "<\\/", J, fixed = TRUE), "</script>", sep = "\n")
 ```
 
-Baixe a tabela: [municipios.csv](dados/municipios.csv). Fonte: Inpe (Deter), Ibama, ICMBio e órgãos estaduais; cálculo do observatório.
+```{=html}
+<script>
+(function () {
+  const D = JSON.parse(document.getElementById('dados-mun').textContent);
+  const limpa = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  D.forEach(d => d.k = limpa(d.n));
+  const inp = document.getElementById('busca-mun'), ul = document.getElementById('busca-lista'), out = document.getElementById('resposta');
+  let itens = [], foco = -1;
+  function fecha() { ul.hidden = true; foco = -1; inp.setAttribute('aria-expanded', 'false'); inp.removeAttribute('aria-activedescendant'); }
+  function marca() {
+    [...ul.children].forEach((li, i) => li.setAttribute('aria-selected', i === foco));
+    if (foco >= 0) { inp.setAttribute('aria-activedescendant', 'op-' + foco); ul.children[foco].scrollIntoView({ block: 'nearest' }); }
+  }
+  function lista() {
+    const q = limpa(inp.value); ul.replaceChildren(); foco = -1;
+    if (!q) return fecha();
+    itens = D.filter(d => (' ' + d.k).includes(' ' + q)).sort((a, b) => (b.k.startsWith(q) - a.k.startsWith(q)) || b.a - a.a).slice(0, 8);
+    if (!itens.length) { const li = document.createElement('li'); li.className = 'vazio'; li.textContent = 'Nenhum município da Amazônia Legal com esse nome.'; ul.append(li); }
+    itens.forEach((d, i) => {
+      const li = document.createElement('li'); li.id = 'op-' + i; li.setAttribute('role', 'option'); li.textContent = d.n;
+      li.addEventListener('mousedown', e => { e.preventDefault(); mostra(d); }); ul.append(li);
+    });
+    ul.hidden = false; inp.setAttribute('aria-expanded', 'true');
+  }
+  function mostra(d) {
+    inp.value = d.n; fecha(); out.replaceChildren();
+    const p = document.createElement('p'); p.className = 'frase';
+    if (!d.f) { p.textContent = 'O Deter não registrou desmatamento em ' + d.n + ' nesse período. Ele só enxerga floresta: desmatamento de cerrado e de campo natural não aparece aqui.'; out.append(p); }
+    else {
+      p.textContent = d.f; out.append(p);
+      const b = document.createElement('div'); b.className = 'barra-mun';
+      const v = document.createElement('div'); v.style.width = (100 * d.e / d.a) + '%'; b.append(v); out.append(b);
+      const bt = document.createElement('button'); bt.type = 'button'; bt.textContent = 'Copiar a frase';
+      bt.addEventListener('click', () => navigator.clipboard.writeText(d.f + ' Fonte: Embargômetro, com dados do Inpe, do Ibama e do ICMBio.').then(() => { bt.textContent = 'Copiado'; setTimeout(() => bt.textContent = 'Copiar a frase', 2000); }));
+      out.append(bt);
+    }
+    out.hidden = false; history.replaceState(null, '', '#' + d.c);
+  }
+  inp.addEventListener('input', lista);
+  inp.addEventListener('focus', () => inp.select());
+  inp.addEventListener('blur', fecha);
+  inp.addEventListener('keydown', e => {
+    if (e.key === 'ArrowDown' && itens.length) { foco = Math.min(foco + 1, itens.length - 1); marca(); e.preventDefault(); }
+    else if (e.key === 'ArrowUp' && itens.length) { foco = Math.max(foco - 1, 0); marca(); e.preventDefault(); }
+    else if (e.key === 'Enter' && !ul.hidden && itens.length) { mostra(itens[Math.max(foco, 0)]); e.preventDefault(); }
+    else if (e.key === 'Escape') fecha();
+  });
+  function doLink() { const d = D.find(x => x.c === location.hash.slice(1)); if (d) mostra(d); }
+  window.addEventListener('hashchange', doLink); doLink();
+  document.addEventListener('click', e => { const a = e.target.closest('a[data-mun]'); if (!a) return; e.preventDefault(); mostra(D.find(x => x.c === a.dataset.mun)); inp.scrollIntoView({ block: 'center' }); });
+})();
+</script>
+```
+
+## No mapa
+
+Cada círculo é um município. Quanto maior, mais área desmatada. O miolo verde é a parte com embargo federal em até 6 meses. Clique em um município para ver os números.
+
+```{r}
+#| results: asis
+MP <- readRDS("R/malha_mapa.rds")
+z <- merge(m, MP$mun, by.x = "mun_geocod", by.y = "cod", all.x = TRUE)
+para(z[is.na(d), sum(area)] == 0, "mapa: município com desmatamento sem contorno")
+para(all(m$emb <= m$area + 1e-6), "mapa: embargo maior que a área desmatada")
+esc <- function(x) gsub("\"", "&quot;", gsub("<", "&lt;", gsub("&", "&amp;", x)))
+R1 <- 42 / sqrt(max(z$area)); n1 <- function(x) sprintf("%.1f", x)
+z <- z[!is.na(d)][order(-area)]
+dica <- z[, fifelse(area == 0, "sem desmatamento registrado", paste0(ha(area), fifelse(area >= 1.5, " desmatados", " de desmatamento"), "; ", fifelse(emb == 0, "nenhum embargo federal em até 6 meses", paste0(ha(emb), " com embargo federal em até 6 meses"))))]
+pol <- z[, sprintf("<a tabindex='-1' href='#%s' data-mun='%s' data-n=\"%s\" data-t=\"%s\"><path d='%s'/></a>", mun_geocod, mun_geocod, esc(rot), esc(dica), z$d)]
+dz <- data.table(z, dica)[area > 0]
+cir <- dz[, sprintf("<a tabindex='-1' href='#%s' data-mun='%s' data-n=\"%s\" data-t=\"%s\"><circle class='c-area' cx='%d' cy='%d' r='%s'/>%s</a>", mun_geocod, mun_geocod, esc(rot), esc(dica), as.integer(x), as.integer(y), n1(pmax(1.5, R1 * sqrt(area))),
+  fifelse(emb > 0, sprintf("<circle class='c-emb' cx='%d' cy='%d' r='%s'/>", as.integer(x), as.integer(y), n1(R1 * sqrt(emb))), ""))]
+ROT <- dz[mun_geocod %in% c(dz$mun_geocod[1:1], dz[order(-emb)]$mun_geocod[1:2], dz[uf == "PA"]$mun_geocod[1])]
+rotulo <- ROT[, sprintf("<text class='r-mun' x='%d' y='%d'>%s</text>", as.integer(x), as.integer(fifelse(uf == "PA", y + R1 * sqrt(area) + 32, y - R1 * sqrt(area) - 10)), esc(municipio))]
+leg <- c(1000, 5000, 15000); lx <- c(60, 200, 350)
+SIG <- data.table(uf = c("AM","PA","MT","RO","AC","RR","AP","TO","MA"), x = c(560, 1180, 1030, 620, 150, 790, 1290, 1450, 1670), y = c(520, 620, 1230, 1000, 925, 250, 180, 930, 720))
+sigla <- sprintf("<text class='r-uf' x='%d' y='%d'>%s</text>", as.integer(SIG$x), as.integer(SIG$y), SIG$uf)
+legenda <- sprintf("<circle class='c-area' cx='%d' cy='%d' r='%s'/><text class='r-leg' x='%d' y='%d'>%s mil ha</text>", as.integer(lx), as.integer(MP$altura - 90), n1(R1 * sqrt(leg)), as.integer(lx), as.integer(MP$altura - 15), br(leg / 1e3, 0))
+cat("```{=html}", "<div class='mapa' id='mapa'>",
+  sprintf("<svg viewBox='-10 -10 %d %d' role='img' aria-label='Mapa da Amazônia Legal com a área desmatada e a área embargada de cada município. Os mesmos números estão na tabela no fim da página.'>", MP$largura + 20L, as.integer(MP$altura) + 20L),
+  "<g class='m-mun'>", pol, "</g><g class='m-uf'>", sprintf("<path d='%s'/>", MP$uf$d), sigla, "</g><g class='m-cir'>", cir, "</g><g class='m-rot'>", rotulo, legenda, "</g></svg>",
+  "<div class='mapa-dica' hidden></div></div>",
+  "<div class='faixas-legenda'><span><i style='background:#1F7A4A'></i>com embargo federal em até 6 meses</span><span><i style='background:#b4b4ae'></i>sem embargo federal em até 6 meses</span></div>", "```", sep = "\n")
+```
+
+```{=html}
+<script>
+(function () {
+  const M = document.getElementById('mapa'), t = M.querySelector('.mapa-dica');
+  M.addEventListener('pointermove', e => {
+    const a = e.target.closest('a[data-n]'); if (!a || e.pointerType === 'touch') { t.hidden = true; return; }
+    const b = document.createElement('b'); b.textContent = a.dataset.n; t.replaceChildren(b, document.createElement('br'), a.dataset.t); t.hidden = false;
+    const r = M.getBoundingClientRect(); t.style.left = Math.max(0, Math.min(e.clientX - r.left + 14, r.width - t.offsetWidth)) + 'px'; t.style.top = (e.clientY - r.top + 18) + 'px';
+  });
+  M.addEventListener('pointerleave', () => t.hidden = true);
+})();
+</script>
+```
+
+Branco no mapa não quer dizer floresta preservada: o Deter não enxerga o desmatamento de cerrado nem o de áreas menores que 6,25 hectares.
+
+## Onde mais se desmatou
+
+Os 10 municípios com mais área desmatada no período somam `r br(100 * sum(TOP$area) / sum(m$area), 0)`% do total. Em verde, a parte com embargo federal em até 6 meses.
+
+```{r}
+#| results: asis
+mx <- max(TOP$area)
+cat("<div class='rank'>", TOP[, sprintf(
+  "<a class='rank-nome' href='#%s' data-mun='%s'>%s</a><div class='rank-trilho' title='%s mil ha desmatados; %s mil ha com embargo'><div class='rank-barra' style='width:%.2f%%'><div style='width:%.2f%%'></div></div><span><b>%s%%</b> de %s mil ha</span></div>",
+  mun_geocod, mun_geocod, rot, br(area / 1e3), br(emb / 1e3), 72 * area / mx, 100 * emb / area, fifelse(pct > 0 & pct < 1, "&lt;1", br(pct, 0)), br(area / 1e3))], "</div>",
+  "<div class='faixas-legenda'><span><i style='background:#1F7A4A'></i>com embargo federal em até 6 meses</span><span><i style='background:#d9d9d6'></i>sem embargo federal em até 6 meses</span></div>", sep = "\n")
+```
+
+::: {.notas-rodape}
+**Sem embargo federal não quer dizer sem punição.** O desmatamento pode ter sido autorizado, multado ou embargado pelo estado, e isso não aparece aqui. Pesa mais em Mato Grosso, que tem `r TOP[uf == "MT", .N]` dos 10 municípios da lista: lá, muitas vezes o estado só aplica a multa. Veja a [metodologia](metodologia.qmd).
+:::
+
+<details class="tabela-toda">
+<summary>Ver todos os municípios com desmatamento no período (`r m[area > 0, .N]`)</summary>
+
+```{r}
+reactable(m[area > 0, .(municipio, uf, area, pct)], defaultPageSize = 20, highlight = TRUE, compact = TRUE, defaultSorted = list(area = "desc"),
+  language = reactableLang(pageInfo = "{rowStart}–{rowEnd} de {rows}", pagePrevious = "anterior", pageNext = "próxima"),
+  columns = list(municipio = colDef(name = "Município", minWidth = 160), uf = colDef(name = "UF", width = 60),
+    area = colDef(name = "Área desmatada (ha)", cell = function(v) if (v < 1) "menos de 1" else br(v, 0), defaultSortOrder = "desc"),
+    pct = colDef(name = "% com embargo federal em até 6 meses", cell = function(v) if (is.na(v)) "–" else if (v > 0 && v < 1) "<1%" else paste0(br(v, 0), "%"), defaultSortOrder = "desc", na = "–")))
+```
+
+Com menos de mil hectares desmatados, a porcentagem oscila demais e fica de fora (–).
+
+</details>
+
+Baixe a planilha: [municipios.csv](dados/municipios.csv). Fonte: Inpe (Deter), Ibama e ICMBio; cálculo do Embargômetro.

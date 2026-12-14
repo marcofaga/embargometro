@@ -1,0 +1,24 @@
+---
+title: "Sobre"
+description: "Quem faz o Embargômetro e quais são as regras."
+---
+
+O Embargômetro acompanha o que acontece depois que o satélite detecta um desmatamento na Amazônia Legal: se a área é embargada, e em quanto tempo.
+
+## Quem faz
+
+Marco Antonio Faganello, MAF dataScience.
+
+## As regras
+
+- **Só dados públicos.** Todas as fontes estão na [metodologia](metodologia.qmd).
+- **Sem dados pessoais.** Não publicamos nome, CPF, CNPJ nem número de processo.
+- **Sem julgamento.** Mostramos quanto foi embargado e em quanto tempo. Não dizemos se foi rápido ou lento, porque não há prazo oficial para comparar.
+- **Sem afirmar causa.** A sobreposição no mapa não prova que um embargo respondeu a um alerta.
+- **Sem ranking de estados.** Cada órgão estadual publica seus embargos de um jeito, e a comparação seria injusta.
+- **Revisão à vista.** As contas são refeitas todo mês, com a base inteira, e mostramos quanto mudou.
+- **Se uma fonte parar,** o número que depende dela fica na última data disponível, com aviso.
+
+## Como avisar de um erro
+
+Escreva para [mafdatascience@gmail.com](mailto:mafdatascience@gmail.com).
